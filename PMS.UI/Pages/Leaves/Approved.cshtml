@@ -104,3 +104,25 @@
     </div>
 </div>
 
+@section ScriptsBlock {
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript" src="~/lib/datatables.net/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="~/lib/datatables.net-bs5/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" src="~/lib/select2/js/select2.min.js"></script>
+    <script type="text/javascript" src="~/lib/moment.js/moment.min.js"></script>
+
+    <script type="text/javascript">
+         $('a[href="/Leaves/Approved"]').addClass('active');
+
+        var apiEndpoint = '@apiEndpoint';
+        var employeeId = '@employeeId';
+
+        $(document).ready(function () {
+
+        });
+
+        
+
+    </script>
+}
+

@@ -62,13 +62,24 @@ namespace PMS.UI.Models.ViewModels.Employee
         [StringLength(50, MinimumLength = 3, ErrorMessage = "Enter 3 to 50 characters")]
         public string? EmailAddressCompany { get; set; } = null!;
 
-        [DisplayName("Email Address Personal")]
+        [DisplayName("2nd Email Address")]
         [StringLength(50, MinimumLength = 3, ErrorMessage = "Enter 3 to 50 characters")]
         public string? EmailAddressPersonal { get; set; }
 
         [DisplayName("Next Of Kin")]
         [MaxLength(50, ErrorMessage = "The fiels max contain 50 characters.")]
         public string? NextOfKin { get; set; }
+
+        [DisplayName("Relation")]
+        public int? NextOfKinType { get; set; }
+
+        [DisplayName("Phone No 1")]
+        [RegularExpression(@"^\(?([0-9]{4})\)?[-. ]?([0-9]{7})$", ErrorMessage = "Phone must follow the 03001234567 format.")]
+        public string? NextOfKinPhoneNo1 { get; set; }
+
+        [DisplayName("Phone No 2")]
+        [RegularExpression(@"^\(?([0-9]{4})\)?[-. ]?([0-9]{7})$", ErrorMessage = "Phone must follow the 03001234567 format.")]
+        public string? NextOfKinPhoneNo2 { get; set; }
 
         [DisplayName("Bank Name")]
         [MaxLength(50, ErrorMessage = "The fiels max contain 50 characters.")]
@@ -83,7 +94,7 @@ namespace PMS.UI.Models.ViewModels.Employee
         public string? BankAccountNo { get; set; }
 
         [DisplayName("IBAN")]
-        [MaxLength(10, ErrorMessage = "The fiels max contain 10 characters.")]
+        [MaxLength(50, ErrorMessage = "The fiels max contain 50 characters.")]
         public string? IBAN { get; set; }
 
         [DisplayName("Basic Salary")]
@@ -96,6 +107,7 @@ namespace PMS.UI.Models.ViewModels.Employee
         public decimal Incentive { get; set; }
 
         [DisplayName("Salary Type")]
+        [Range(1, int.MaxValue, ErrorMessage = "Select Salary Type")]
         public int SalaryTypeId { get; set; }
 
         [DisplayName("CNIC No")]

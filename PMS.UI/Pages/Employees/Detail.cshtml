@@ -67,6 +67,27 @@
                                 <input asp-for="Employee.NextOfKin" class="form-control" id="Employee_NextOfKin" disabled />
                             </div>
 
+                            <div class="col-md-3">
+                                <label>Relation</label>
+                                <select id="ddlNextOfKinType" class="form-select" disabled>
+                                    <option value="0">Choose</option>
+                                    <option value="1">Parents</option>
+                                    <option value="2">Spouse</option>
+                                    <option value="3">Sibling</option>
+                                    <option value="4">Partner</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.NextOfKinPhoneNo1"></label>
+                                <input asp-for="Employee.NextOfKinPhoneNo1" class="form-control kin-pn-1" disabled />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.NextOfKinPhoneNo2"></label>
+                                <input asp-for="Employee.NextOfKinPhoneNo2" class="form-control kin-pn-2" disabled />
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -235,23 +256,8 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label asp-for="Employee.FullName"></label>
-                                <input asp-for="Employee.FullName" class="form-control" id="Employee_FullName" disabled />
-                            </div>
-
-                            <div class="col-md-3">
-                                <label asp-for="Employee.FatherOrHusbandName"></label>
-                                <input asp-for="Employee.FatherOrHusbandName" class="form-control" id="Employee_FatherOrHusbandName" disabled />
-                            </div>
-
-                            <div class="col-md-3">
                                 <label asp-for="Employee.FamilyNo"></label>
                                 <input asp-for="Employee.FamilyNo" class="form-control" id="Employee_FamilyNo" disabled />
-                            </div>
-
-                            <div class="col-md-3">
-                                <label asp-for="Employee.DateOfBirth"></label>
-                                <input asp-for="Employee.DateOfBirth" type="date" class="form-control" id="birth-date" disabled />
                             </div>
 
                             <div class="col-md-3">
@@ -262,6 +268,21 @@
                             <div class="col-md-3">
                                 <label asp-for="Employee.DateOfExpiry"></label>
                                 <input asp-for="Employee.DateOfExpiry" type="date" class="form-control" id="exp-date" disabled />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.DateOfBirth"></label>
+                                <input asp-for="Employee.DateOfBirth" type="date" class="form-control" id="birth-date" disabled />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.FullName"></label>
+                                <input asp-for="Employee.FullName" class="form-control" id="Employee_FullName" disabled />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.FatherOrHusbandName"></label>
+                                <input asp-for="Employee.FatherOrHusbandName" class="form-control" id="Employee_FatherOrHusbandName" disabled />
                             </div>
 
                             <div class="col-md-6">
@@ -297,7 +318,8 @@
     <script src="~/lib/select2/js/select2.min.js"></script>
 
     <script type="text/javascript">
-        $('a[href="/Employee"]').addClass('active');
+        $('a[href="/Employees"]').addClass('active');
+
         var apiEndpoint = '@apiEndpoint';
 
         $(document).ready(function () {
@@ -424,7 +446,11 @@
                      $('#Employee_Code').val(response.code);
                      $('#Employee_Name').val(response.name);
                      $('#ddlGenderType').val(response.genderId).trigger('change');
+
                      $('#Employee_NextOfKin').val(response.nextOfKin);
+                     $('#ddlNextOfKinType').val(response.nextOfKinTypeId).trigger('change');
+                     $('.kin-pn-1').val(response.nextOfKinPhoneNo1);
+                     $('.kin-pn-2').val(response.nextOfKinPhoneNo2);
 
                      $('.ddl-Supervisors').val(response.supervisorId.toString()).trigger('change');
                      $('.ddl-Departments').val(response.departmentId.toString()).trigger('change');

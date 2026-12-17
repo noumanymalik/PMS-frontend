@@ -30,7 +30,7 @@
                         </div>
                     </div>
                 </div>
-
+                 
                 <div class="table-filter">
                     <div class="mb-3">
                         <nav class="navbar navbar-light p-0" style="background-color: transparent;">
@@ -110,14 +110,17 @@
                         <thead>
                             <tr>
                                 <th>#</th>
+                                <th>Week</th>
                                 <th>Date</th>
+                                <th>Day</th>
+                                <th>ID</th>
                                 <th>AgentName</th>
                                 <th>InboundCalls</th>
                                 <th>InboundSales</th>
                                 <th>TMobileTransfer</th>
                                 <th>TMobileSales</th>
-                                <th>AtT_Transfer</th>
-                                <th>AtT_Sales</th>
+                                <th>ATT_Transfer</th>
+                                <th>ATT_Sales</th>
                                 <th>SpectrumTransfer</th>
                                 <th>SpectrumSales</th>
                                 <th>SpanishTransfer</th>
@@ -151,60 +154,142 @@
     <script type="text/javascript">
         $('a[href="/Imports/ClientSales"]').addClass('active');
 
+        // $(document).on('click', '#show-btn', function (event) {
+        //     event.preventDefault();
+
+        //     $('#tblSales').DataTable({
+        //         processing: true,
+        //         serverSide: false,
+        //         paging: false,
+        //         // destroy: true,
+        //         // processing: true,
+        //         // serverSide: true,
+        //         // paging: false,
+        //         // info: false,
+        //         // ordering: false,
+        //         // searching: false,
+        //         // autoWidth: false,
+        //         // lengthChange: false,
+        //         ajax: {
+        //             url: '/Imports/ClientSales?handler=LoadData',
+        //             type: 'GET',
+        //             dataSrc: function (json) {
+
+        //                 if (!json) return [];
+        //                 if (Array.isArray(json)) return json;
+        //                 if (json.data && Array.isArray(json.data)) {
+        //                     return json.data;
+        //                 }
+
+        //                 return [];
+        //             }
+        //         },
+        //         columns: [
+        //             {
+        //                 data: '#', sortable: true, width: "5%",
+        //                 render: function (data, type, row, meta) {
+        //                     return meta.row + 1;
+        //                 }
+        //             },
+        //                 { data: 'WEEK' },
+        //                 { data: 'Date' },
+        //                 { data: 'Day' },
+        //                 { data: 'ID' },
+        //                 { data: 'Rep' },
+        //                 { data: 'Inbound calls' },
+        //                 { data: 'Sales (RGUs)' },
+        //                 { data: 'T-Mob transfers' },
+        //                 { data: 'T-Mob sales' },
+        //                 { data: 'ATT transfers' },
+        //                 { data: 'ATT sales' },
+        //                 { data: 'Spectrum transfers' },
+        //                 { data: 'Spectrum sales' },
+        //                 { data: 'Spanish transfers' },
+        //                 { data: 'Spanish sales' },
+        //                 { data: 'ADT calls 5+ min' },
+        //                 { data: 'Total sales (RGUs)' },
+        //         ]
+        //     });
+
+        // });
+
         $(document).on('click', '#show-btn', function (event) {
             event.preventDefault();
+
+            if ($.fn.DataTable.isDataTable('#tblSales')) {
+                $('#tblSales').DataTable().destroy();
+                $('#tblSales tbody').empty();
+            }
 
             $('#tblSales').DataTable({
                 processing: true,
                 serverSide: false,
                 paging: false,
-                // destroy: true,
-                // processing: true,
-                // serverSide: true,
-                // paging: false,
-                // info: false,
-                // ordering: false,
-                // searching: false,
-                // autoWidth: false,
-                // lengthChange: false,
+                autoWidth: false,
+
                 ajax: {
                     url: '/Imports/ClientSales?handler=LoadData',
                     type: 'GET',
+
                     dataSrc: function (json) {
 
-                        if (!json) return [];
-                        if (Array.isArray(json)) return json;
-                        if (json.data && Array.isArray(json.data)) {
-                            return json.data;
+                        let rows = [];
+
+                        if (Array.isArray(json)) {
+                            rows = json;
+                        }
+                        else if (json && Array.isArray(json.data)) {
+                            rows = json.data;
                         }
 
-                        return [];
+                        return rows.map(row => {
+                            let newRow = {};
+
+                            Object.keys(row).forEach(key => {
+
+                                let cleanKey = key
+                                    .replace(/_x000D_/gi, '')
+                                    .replace(/<br\s*\/?>/gi, ' ')
+                                    .replace(/[\r\n]+/g, ' ')
+                                    .replace(/\s+/g, ' ')
+                                    .trim();
+
+                                newRow[cleanKey] = row[key];
+                            });
+
+                            return newRow;
+                        });
                     }
                 },
+
                 columns: [
                     {
-                        data: '#', sortable: true, width: "5%",
+                        data: null,
+                        sortable: false,
+                        width: "5%",
                         render: function (data, type, row, meta) {
                             return meta.row + 1;
                         }
                     },
-                    { data: 'Date' },
-                    { data: 'Rep' },
-                    { data: 'Inboundcalls' },
-                    { data: 'Sales(RGUs)' },
-                    { data: 'T-Mobtransfers' },
-                    { data: 'T-Mobsales' },
-                    { data: 'ATTtransfers' },
-                    { data: 'ATTsales' },
-                    { data: 'Spectrumtransfers' },
-                    { data: 'Spectrumsales' },
-                    { data: 'Spanishtransfers' },
-                    { data: 'Spanishsales' },
-                    { data: 'ADTcalls5+min' },
-                    { data: 'Totalsales(RGUs)' },
+                    { data: 'WEEK', defaultContent: '' },
+                    { data: 'Date', defaultContent: '' },
+                    { data: 'Day', defaultContent: '' },
+                    { data: 'ID', defaultContent: '' },
+                    { data: 'Rep', defaultContent: '' },
+                    { data: 'Inbound calls', defaultContent: '' },
+                    { data: 'Sales (RGUs)', defaultContent: '' },
+                    { data: 'T-Mob transfers', defaultContent: '' },
+                    { data: 'T-Mob sales', defaultContent: '' },
+                    { data: 'ATT transfers', defaultContent: '' },
+                    { data: 'ATT sales', defaultContent: '' },
+                    { data: 'Spectrum transfers', defaultContent: '' },
+                    { data: 'Spectrum sales', defaultContent: '' },
+                    { data: 'Spanish transfers', defaultContent: '' },
+                    { data: 'Spanish sales', defaultContent: '' },
+                    { data: 'ADT calls 5+ min', defaultContent: '' },
+                    { data: 'Total sales (RGUs)', defaultContent: '' }
                 ]
             });
-
         });
 
         // save
@@ -225,19 +310,20 @@
 
                 data.push({
                     date: moment(row["Date"]).format('YYYY-MM-DD'),
+                    week: row["WEEK"],
                     agentName: row["Rep"],
-                    inboundCalls: toNumber(row["Inboundcalls"]),
-                    inboundSales: toNumber(row["Sales(RGUs)"]),
-                    tMobileTransfer: toNumber(row["T-Mobtransfers"]),
-                    tMobileSales: toNumber(row["T-Mobsales"]),
-                    atT_Transfer: toNumber(row["ATTtransfers"]),
-                    atT_Sales: toNumber(row["ATTsales"]),
-                    spectrumTransfer: toNumber(row["Spectrumtransfers"]),
-                    spectrumSales: toNumber(row["Spectrumsales"]),
-                    spanishTransfer: toNumber(row["Spanishtransfers"]),
-                    spanishSales: toNumber(row["Spanishsales"]),
-                    adtCalls: toNumber(row["ADTcalls5+min"]),
-                    totalSales: toNumber(row["Totalsales(RGUs)"]),
+                    inboundCalls: toNumber(row["Inbound calls"]),
+                    inboundSales: toNumber(row["Sales (RGUs)"]),
+                    tMobileTransfer: toNumber(row["T-Mob transfers"]),
+                    tMobileSales: toNumber(row["T-Mob sales"]),
+                    atT_Transfer: toNumber(row["ATT transfers"]),
+                    atT_Sales: toNumber(row["ATT sales"]),
+                    spectrumTransfer: toNumber(row["Spectrum transfers"]),
+                    spectrumSales: toNumber(row["Spectrum sales"]),
+                    spanishTransfer: toNumber(row["Spanish transfers"]),
+                    spanishSales: toNumber(row["Spanish sales"]),
+                    adtCalls: toNumber(row["ADT calls 5+ min"]),
+                    totalSales: toNumber(row["Total sales (RGUs)"]),
                 });
             });
 

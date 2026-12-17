@@ -77,13 +77,24 @@
                            readonly />
                 </div>
 
-                <div class="mb-2">
-                    <label class="control-label">Employee Name</label>
-                    <input type="text"
-                           id="EmployeeName"
-                           name="EmployeeName"
-                           class="form-control emp-name"
-                           readonly />
+                <div class="row mb-2">
+                    <div class="col-md-3">
+                        <label class="control-label">Employee ID</label>
+                        <input type="text"
+                               id="EmployeeCode"
+                               name="EmployeeCode"
+                               class="form-control emp-code"
+                               readonly />
+                    </div>
+
+                    <div class="col-md-9">
+                        <label class="control-label">Employee Name</label>
+                        <input type="text"
+                               id="EmployeeName"
+                               name="EmployeeName"
+                               class="form-control emp-name"
+                               readonly />
+                    </div>
                 </div>
 
                 <div class="mb-2">
@@ -267,6 +278,7 @@
                 success: function (response) {
 
                     $('.create-date').val(formatDate(response.data.createDate) || '');
+                    $('.emp-code').val(response.data.employeeCode || '');
                     $('.emp-name').val(response.data.employeeName || '');
                     $('.join-date').val(formatDate(response.data.joiningDate) || '');
                     $('.cont-no').val(response.data.contactNo || '');

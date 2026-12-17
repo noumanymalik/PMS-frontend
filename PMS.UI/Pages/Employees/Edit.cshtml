@@ -71,6 +71,30 @@
                                 <input asp-for="Employee.NextOfKin" class="form-control nxt-kin" />
                             </div>
 
+                            <div class="col-md-3">
+                                <label class="form-label">Relation</label>
+                                <select id="ddlNextOfKinType" class="form-select" name="nextofkinType">
+                                    <option value="0">Choose</option>
+                                    <option value="1">Parents</option>
+                                    <option value="2">Spouse</option>
+                                    <option value="3">Sibling</option>
+                                    <option value="4">Partner</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.NextOfKinPhoneNo1" class="control-label"></label>
+                                <input asp-for="Employee.NextOfKinPhoneNo1" class="form-control kin-pn-1"
+                                       placeholder="XXXX-XXXXXXX" data-mask="0000-0000000" />
+
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.NextOfKinPhoneNo2" class="control-label"></label>
+                                <input asp-for="Employee.NextOfKinPhoneNo2" class="form-control kin-pn-2"
+                                       placeholder="XXXX-XXXXXXX" data-mask="0000-0000000" />
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -165,7 +189,7 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label asp-for="Employee.PermanentAddress" class="control-label"></label>
+                                <label asp-for="Employee.EmailAddressPersonal" class="control-label"></label>
                                 <input asp-for="Employee.EmailAddressPersonal" class="form-control email-per" placeholder="user@example.com" />
                             </div>
 
@@ -253,26 +277,10 @@
                                 <input asp-for="Employee.CNICNo" class="form-control cnic-no" />
                             </div>
 
-                            <div class="col-md-3">
-                                <label asp-for="Employee.FullName" class="control-label"></label>
-                                <input asp-for="Employee.FullName" class="form-control full-name" />
-                            </div>
-
-                            <div class="col-md-3">
-                                <label asp-for="Employee.FatherOrHusbandName" class="control-label"></label>
-                                <input asp-for="Employee.FatherOrHusbandName" class="form-control fath-name" />
-                            </div>
 
                             <div class="col-md-3">
                                 <label asp-for="Employee.FamilyNo" class="control-label"></label>
                                 <input asp-for="Employee.FamilyNo" class="form-control fam-no" />
-                            </div>
-
-                            <div class="col-md-3">
-                                <label asp-for="Employee.DateOfBirth" class="control-label"></label>
-                                <input asp-for="Employee.DateOfBirth"
-                                       type="date"
-                                       class="form-control datepicker" id="birth-date" />
                             </div>
 
                             <div class="col-md-3">
@@ -287,6 +295,23 @@
                                 <input asp-for="Employee.DateOfExpiry"
                                        type="date"
                                        class="form-control datepicker" id="exp-date" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.DateOfBirth" class="control-label"></label>
+                                <input asp-for="Employee.DateOfBirth"
+                                       type="date"
+                                       class="form-control datepicker" id="birth-date" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.FullName" class="control-label"></label>
+                                <input asp-for="Employee.FullName" class="form-control full-name" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="Employee.FatherOrHusbandName" class="control-label"></label>
+                                <input asp-for="Employee.FatherOrHusbandName" class="form-control fath-name" />
                             </div>
 
                             <div class="col-md-6">
@@ -324,7 +349,7 @@
 
 
     <script type="text/javascript">
-        $('a[href="/Employee"]').addClass('active');
+        $('a[href="/Employees"]').addClass('active');
 
         var apiEndpoint = '@apiEndpoint';
 
@@ -430,7 +455,11 @@
                      $('#Employee_Code').val(response.code);
                      $('#Employee_Name').val(response.name);
                      $('#ddlGenderType').val(response.genderId).trigger('change');
+
                      $('#Employee_NextOfKin').val(response.nextOfKin);
+                     $('#ddlNextOfKinType').val(response.nextOfKinTypeId).trigger('change');
+                     $('.kin-pn-1').val(response.nextOfKinPhoneNo1);
+                     $('.kin-pn-2').val(response.nextOfKinPhoneNo2);
 
                      $('.ddl-Supervisors').val(response.supervisorId.toString()).trigger('change');
                      $('.ddl-Departments').val(response.departmentId.toString()).trigger('change');
@@ -487,7 +516,11 @@
                 code: $('.emp-code').val(),
                 name: $('.emp-name').val(),
                 genderId: $("#ddlGenderType option:selected").val(),
+
                 nextOfKin: $('.nxt-kin').val(),
+                nextOfKinTypeId: $("#ddlNextOfKinType option:selected").val(),
+                nextOfKinPhoneNo1: $('.kin-pn-1').val(),
+                nextOfKinPhoneNo2: $('.kin-pn-2').val(),
 
                 supervisorId: $(".ddl-Supervisors option:selected").val(),
                 departmentId: $(".ddl-Departments option:selected").val(),

@@ -1,0 +1,331 @@
+﻿@page
+@using Microsoft.Extensions.Options
+@using PMS.UI.Options
+@inject IOptions<AppSettings> appSettings
+@model PMS.UI.Pages.Reports.ClientWisePerformanceModel
+@{
+    var apiEndpoint = appSettings.Value.ApiEndpoint;
+    var pageSize = appSettings.Value.DefaultPageSize;
+}
+
+@section HeadBlock {
+    <link href="~/lib/datatables.net-bs5/datatables.bootstrap5.min.css" rel="stylesheet" />
+    <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="~/lib/select2-bootstrap-5-theme/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <link href="~/lib/bootstrap-daterangepicker/daterangepicker.min.css" rel="stylesheet">
+}
+
+<input name="__RequestVerificationToken" type="hidden" value="@HttpContext.Session.GetString("API_Token")">
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="card">
+            <div class="card-body">
+                
+                <div class="table-title p-2 me-1 mb-1">
+                    <div class="col-12">
+                        <div class="row">
+                            <div class="col-6 col-xs-8">
+                                <h4>Client Wise Performance Report</h4>
+                            </div>
+                            <div class="col-6 col-xs-4">
+                                <a href="#" class="btn btn-link float-end text-white print-excel"><i class="fa fa-file-excel fa-2x me-2"></i> <span class="d-none d-sm-block">Export to Excel</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-filter">
+                    <div class="mb-1">
+                        <nav class="navbar navbar-light filter_inputs" style="background-color: transparent;">
+                            <form asp-page-handler="Search" method="post" class="col-12">
+
+                                <div class="row align-items-center">
+                                    <div class="row col-sm-10">
+
+                                        <div class="col-md-3">
+                                            <label>Year</label>
+                                            <select id="ddlYear" class="form-control"></select>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label>Week</label>
+                                            <select id="ddlWeek" class="form-control"></select>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label>Week Start Date</label>
+                                            <input type="text" id="txtWeekStartDate"
+                                                   class="form-control" readonly />
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-sm-2 mt-auto pt-1">
+                                        <button id="btnSearchData" class="input-group-text shadow-none px-4 btn btn-dark"><i class="fa fa-search"></i></button>
+                                    </div>
+
+                                </div>
+
+                            </form>
+                        </nav>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover" id="tblReport">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>ID</th>
+                                <th>Names</th>
+                                <th>Designation</th>
+                                <th>Department</th>
+                                <th>Supervisor</th>
+                                <th>Lead Supervisor</th>
+                                <th>Week1</th>
+                                <th>Week2</th>
+                                <th>Week3</th>
+                                <th>Week4</th>
+                                <th>Week5</th>
+                                <th>Average</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-body">
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <div class="clearfix"></div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section ScriptsBlock {
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript" src="~/lib/datatables.net/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="~/lib/datatables.net-bs5/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" src="~/lib/select2/js/select2.min.js"></script>
+    <script type="text/javascript" src="~/lib/moment.js/moment.min.js"></script>
+    <script type="text/javascript" src="~/lib/bootstrap-daterangepicker/daterangepicker.min.js"></script>
+
+    <script type="text/javascript">
+        $('a[href="/Reports/ClientWisePerformance"]').addClass('active');
+
+        var apiEndpoint = '@apiEndpoint';
+
+        $(function () {
+
+            var currentYear = moment().year();
+
+            for (var year = currentYear; year <= currentYear + 2; year++) {
+                $('#ddlYear').append(
+                    `<option value="${year}">${year}</option>`
+                );
+            }
+
+            $('#ddlYear').val(currentYear);
+
+            function generateWeeks() {
+
+                var year = parseInt($('#ddlYear').val());
+                var weeksInYear = moment([year, 11, 28]).isoWeek();
+
+                $('#ddlWeek').empty();
+
+                for (var week = 1; week <= weeksInYear; week++) {
+                    $('#ddlWeek').append(
+                        `<option value="${week}">Week ${week}</option>`
+                    );
+                }
+
+                $('#ddlWeek').val(
+                    year === currentYear ? moment().isoWeek() : 1
+                );
+
+                updateWeekStartDate();
+            }
+
+            function updateWeekStartDate() {
+
+                var year = parseInt($('#ddlYear').val());
+                var week = parseInt($('#ddlWeek').val());
+
+                var startDate = moment()
+                    .isoWeekYear(year)
+                    .isoWeek(week)
+                    .startOf('isoWeek');
+
+                $('#txtWeekStartDate').val(
+                    startDate.format('YYYY-MM-DD')
+                );
+            }
+
+            $('#ddlYear').on('change', generateWeeks);
+            $('#ddlWeek').on('change', updateWeekStartDate);
+
+            generateWeeks();
+
+            $('#btnSearchData').on('click', function (e) {
+                e.preventDefault();
+
+                var startDate = $('#txtWeekStartDate').val();
+
+                loadReport(startDate);
+            });
+
+            $(".print-excel").click(function () {
+                var startDate = $('#txtWeekStartDate').val();
+
+                downloadReportExcel(startDate);
+            });
+
+        });
+
+        function percentageFormat(data, type, row) {
+            let value = parseFloat(data);
+
+            if (isNaN(value)) {
+                value = 0;
+            }
+
+            return type === 'display'
+                ? `${value.toFixed(2)}%`
+                : value;
+        }
+
+        function loadReport(fromDate) {
+
+            $('#tblReport').DataTable({
+                destroy: true,
+                processing: true,
+                serverSide: false,
+                paging: false,
+                info: false,
+                ordering: false,
+                searching: false,
+                autoWidth: false,
+                lengthChange: false,
+
+                ajax: {
+                    url: apiEndpoint + 'Reporting/GetClientWisePerformanceReport',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + $('input:hidden[name="__RequestVerificationToken"]').val(),
+                    },
+                    data: function (data, settings) {
+                        return {
+                            StartDate: fromDate
+                        };
+                    },
+                    dataSrc: function (json) {
+                        return json;
+                    }
+                },
+
+                columns: [
+                    {
+                        data: null,
+                        sortable: false,
+                        width: "3%",
+                        render: function (data, type, row, meta) {
+                            return meta.row + meta.settings._iDisplayStart + 1;
+                        }
+                    },
+                    { data: 'code', defaultContent: 'N/A', width: '3%' },
+                    { data: 'names', defaultContent: 'N/A', width: '10%' },
+                    { data: 'designation', defaultContent: 'N/A', width: '5%' },
+                    { data: 'department', defaultContent: 'N/A', width: '5%' },
+                    { data: 'supervisor', defaultContent: 'N/A', width: '10%' },
+                    { data: 'leadSupervisor', defaultContent: 'N/A', width: '10%' },
+
+                    { data: 'week1', defaultContent: '0.00%', width: '3%', render: percentageFormat },
+                    { data: 'week2', defaultContent: '0.00%', width: '3%', render: percentageFormat },
+                    { data: 'week3', defaultContent: '0.00%', width: '3%', render: percentageFormat },
+                    { data: 'week4', defaultContent: '0.00%', width: '3%', render: percentageFormat },
+                    { data: 'week5', defaultContent: '0.00%', width: '3%', render: percentageFormat },
+                    { data: 'average', defaultContent: '0.00%', width: '3%', render: percentageFormat }
+                ],
+
+                language: {
+                    searchPlaceholder: "Search...",
+                    search: "",
+                    lengthMenu: "_MENU_ &nbsp;items/page"
+                }
+            });
+        }
+
+        function downloadReportExcel(fromDate) {
+
+            $.ajax({
+                url: apiEndpoint + 'Reporting/ClientWisePerformance/download-excel',
+
+                type: 'GET',
+
+                headers: {
+                    'Authorization': 'Bearer ' +
+                        $('input:hidden[name="__RequestVerificationToken"]').val()
+                },
+
+                data: {
+                    StartDate: fromDate
+                },
+
+                xhrFields: {
+                    responseType: 'blob'
+                },
+
+                success: function (data, status, xhr) {
+
+                    var filename = 'ClientWisePerformance.xlsx';
+
+                    var disposition = xhr.getResponseHeader('Content-Disposition');
+
+                    if (disposition) {
+                        var match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+
+                        if (match && match[1]) {
+                            filename = match[1].replace(/['"]/g, '');
+                        }
+                    }
+
+                    var blob = new Blob([data], {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    });
+
+                    var url = window.URL.createObjectURL(blob);
+
+                    var link = document.createElement('a');
+                    link.href = url;
+                    link.download = filename;
+
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    window.URL.revokeObjectURL(url);
+                },
+
+                error: function (xhr, status, error) {
+
+                    if (xhr.response instanceof Blob) {
+
+                        var reader = new FileReader();
+
+                        reader.onload = function () {
+                            console.log('API Error:', reader.result);
+                        };
+
+                        reader.readAsText(xhr.response);
+                    }
+                }
+            });
+        }
+
+
+    </script>
+}

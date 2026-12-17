@@ -52,11 +52,20 @@ namespace PMS.UI.Models.ViewModels.Employee
         [DisplayName("Email Address")]
         public string? EmailAddressCompany { get; set; } = null!;
 
-        [DisplayName("Email Address Personal")]
+        [DisplayName("2nd Email Address")]
         public string? EmailAddressPersonal { get; set; }
 
         [DisplayName("Next Of Kin")]
         public string? NextOfKin { get; set; }
+
+        [DisplayName("Relation")]
+        public int? NextOfKinType { get; set; }
+
+        [DisplayName("Phone No 1")]
+        public string? NextOfKinPhoneNo1 { get; set; }
+
+        [DisplayName("Phone No 2")]
+        public string? NextOfKinPhoneNo2 { get; set; }
 
         [DisplayName("Bank Name")]
         public string? BankName { get; set; }
